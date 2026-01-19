@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:MATaskManager.Converters"
+             xmlns:viewModels="clr-namespace:MATaskManager.ViewModels"
+             xmlns:model="clr-namespace:MATaskManager.Model"
+             x:Class="MATaskManager.MainPage"
+             Title="Tasks">
+
+    <!-- 🔹 Converters -->
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:CompletedToTextDecorationsConverter x:Key="CompletedConverter" />
+            <converters:CompletedOpacityConverter x:Key="CompletedOpacityConverter" />
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto, *, Auto" Padding="20">
+
+        <!-- 🔹 Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="15">
+            <Label Text="MY TASKS"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+
+            <Entry Placeholder="Enter new task"
+                   Text="{Binding NewTaskTitle, Mode=TwoWay}" />
+
+            <Button Text="Add Task"
+                    Command="{Binding AddTaskCommand}" />
+        </VerticalStackLayout>
+
+        <!-- 🔹 Task List -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Tasks}"
+                        SelectionMode="None"
+                        Margin="0,20,0,0">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center"
+                                     HorizontalOptions="Center"
+                                     Spacing="10">
+                    <Label Text="No tasks yet!"
+                           FontSize="20"
+                           TextColor="Gray" />
+                    <Label Text="Add a task above to get started."
+                           FontSize="14"
+                           TextColor="Gray" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="model:TaskItem">
+
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Edit"
+                                           BackgroundColor="Orange"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TasksViewModel}},
+                                                             Path=EditTaskCommand}"
+                                           CommandParameter="{Binding .}" />
+
+                                <SwipeItem Text="Delete"
+                                           BackgroundColor="Red"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type viewModels:TasksViewModel}},
+                                                             Path=DeleteTaskCommand}"
+                                           CommandParameter="{Binding .}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Frame Padding="10" Margin="0,5">
+                            <HorizontalStackLayout Spacing="10">
+
+                                <!-- ✔ Checkbox -->
+                                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay}" />
+
+                                <!-- ✔ Task text (strike + fade when completed) -->
+                                <Label Text="{Binding Title}"
+                                       VerticalOptions="Center"
+                                       FontSize="16"
+                                       TextDecorations="{Binding IsCompleted,
+                                                        Converter={StaticResource CompletedConverter}}"
+                                       Opacity="{Binding IsCompleted,
+                                                 Converter={StaticResource CompletedOpacityConverter}}" />
+
+                            </HorizontalStackLayout>
+                        </Frame>
+                    </SwipeView>
+
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- 🔹 Summary -->
+        <Label Grid.Row="2"
+               HorizontalOptions="Center"
+               FontSize="16"
+               FontAttributes="Bold">
+            <Label.Text>
+                <MultiBinding StringFormat="Total: {0} | Completed: {1}">
+                    <Binding Path="TotalCount" />
+                    <Binding Path="CompletedCount" />
+                </MultiBinding>
+            </Label.Text>
+        </Label>
+
+    </Grid>
+</ContentPage>
